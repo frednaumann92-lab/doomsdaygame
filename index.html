@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOOMSDAY PROTOCOL - ACTIVATED</title>
+    <style>
+        /* --- FONTS --- */
+        /* You would typically link a digital/sci-fi font here, e.g., via Google Fonts. 
+           For this example, we rely on 'Courier New' and a fallback for digital display. */
+        
+        /* --- CORE ANIMATIONS --- */
+        
+        @keyframes flash {
+            0%   { background-color: #ff0000; }
+            50%  { background-color: #cc0000; }
+            100% { background-color: #ff0000; }
+        }
+        
+        @keyframes digital-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 5px #ff0000, 0 0 15px #ff0000;
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.9;
+            }
+        }
+
+        @keyframes neon-glow {
+            from { box-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 15px #00ffff; }
+            to { box-shadow: 0 0 2px #00ffff, 0 0 5px #00ffff, 0 0 10px #00ffff; }
+        }
+        
+        /* --- GLOBAL STYLES (Dark Theme) --- */
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #0d121c; /* Very Dark Blue/Black */
+            color: #ccffff; /* Light Cyan for text */
+            font-family: 'Courier New', monospace;
+            transition: background-color 0.5s ease;
+            overflow: hidden;
+        }
+
+        /* --- THE MAIN CASING/FRAME --- */
+        #doomsday-frame {
+            width: 800px;
+            height: 900px;
+            padding: 30px;
+            background: 
+                linear-gradient(145deg, #1f2733, #0a0e14); /* Dark metallic/textured background */
+            border: 5px solid #00ffff; 
+            border-radius: 20px;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5), /* Outer cyan glow */
+                inset 0 0 20px rgba(0, 0, 0, 0.8); /* Inner dark shadow */
+            display: grid;
+            grid-template-areas: 
+                "title title title"
+                "warning warning warning"
+                "timer timer scoreboard"
+                "keypad wires wires"
+                "log log log";
+            grid-template-rows: 50px 70px 150px 300px 1fr;
+            grid-template-columns: 35% 1fr 20%;
+            gap: 20px;
+        }
+
+        /* --- UTILITY PANEL STYLING --- */
+        .panel {
+            padding: 15px;
+            background-color: #1a202c; /* Slightly lighter inner panel */
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            box-shadow: 0 0 5px #00ffff;
+        }
+
+        /* --- TITLE BAR --- */
+        #title-bar {
+            grid-area: title;
+            background-color: #8b0000; /* Dark Red */
+            border: 2px solid #ff0000;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            padding: 10px 0;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #ff0000;
+            text-shadow: 0 0 5px black;
+        }
+
+        /* --- WARNING/INITIATE MESSAGE --- */
+        #warning-area {
+            grid-area: warning;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #warning-message {
+            margin: 0;
+            padding: 10px;
+            background-color: #0a0e14;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Checkbox Label - Styled as a button/display */
+        #doomsday-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 10px;
+            margin-bottom: 5px;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            background-color: #1a202c;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+            transition: background-color 0.2s;
+        }
+        #doomsday-label:has(input:checked) {
+            background-color: #330000;
+            border-color: #ff0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+        #doomsday-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+        }
+
+
+        /* --- COUNTDOWN DISPLAY --- */
+        #countdown-display {
+            grid-area: timer;
+            background-color: #000;
+            border: 3px solid #ff0000;
+            color: #ff0000;
+            font-size: 70px;
+            text-align: center;
+            padding: 10px;
+            font-family: 'Digital-7', monospace; /* Use a digital font */
+            animation: digital-flicker 4s linear infinite;
+        }
+
+        /* --- SCOREBOARD --- */
+        #scoreboard {
+            grid-area: scoreboard;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-size: 16px;
+        }
+        #scoreboard div {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #00ffff;
+        }
+        #scoreboard div:last-child {
+            border-bottom: none;
+        }
+        #scoreboard span {
+            font-weight: bold;
+            color: #ffff00;
+        }
+
+        /* --- KEYPAD PANEL --- */
+        #keypad-container {
+            grid-area: keypad;
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            border: 3px solid #00ffff;
+            border-radius: 10px;
+        }
+        .unlocked #keypad-container {
+            display: none;
+        }
+
+        #code-display {
+            font-size: 40px;
+            font-weight: bold;
+            color: #00ff00; 
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border: 2px solid #00ff00;
+            background-color: #000;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 5px; 
+            font-family: 'Digital-7', monospace;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+        }
+
+        #keypad-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .keypad-button {
+            background-color: #333d4d;
+            color: #ccffff;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+            transition: background-color 0.1s, box-shadow 0.1s;
+        }
+
+        .keypad-button:hover {
+            background-color: #4a576c;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        /* Special buttons */
+        .keypad-button[onclick="clearLastDigit()"] { background-color: #8b0000; border-color: #ff0000; }
+        .keypad-button[onclick="checkCode()"] { background-color: #006400; border-color: #00ff00; }
+        .keypad-button[onclick="clearLastDigit()"]:hover { box-shadow: 0 0 10px #ff0000; }
+        .keypad-button[onclick="checkCode()"]:hover { box-shadow: 0 0 10px #00ff00; }
+
+
+        /* --- PRIMARY DEFUSAL UNIT (WIRES) --- */
+        #wire-panel-wrapper {
+             grid-area: wires;
+             display: flex;
+             flex-direction: column;
+             justify-content: flex-start;
+             align-items: center;
+             padding: 15px;
+        }
+        #wire-panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        #wire-panel {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end; /* Wires start from the bottom */
+            gap: 15px;
+            padding: 20px 0;
+            background-color: #1a202c;
+            border: 2px solid #444;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        .unlocked #wire-panel { 
+            opacity: 1; 
+            pointer-events: auto;
+        }
+
+        .wire {
+            width: 30px; 
+            height: 180px; 
+            border-radius: 5px;
+            cursor: pointer;
+            border: 3px solid #000;
+            opacity: 1;
+            transition: opacity 0.2s, transform 0.2s, background-color 0.2s;
+            position: relative;
+        }
+
+        .wire:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .wire.cut {
+            cursor: default;
+            opacity: 0.3;
+            box-shadow: none;
+            /* Add a small burned effect if possible */
+        }
+        
+        /* Wire Colors */
+        #red-wire { background-color: #d00; }
+        #green-wire { background-color: #0a0; }
+        #blue-wire { background-color: #00d; }
+        #yellow-wire { background-color: #dd0; } 
+
+
+        /* --- DEFUSAL LOG --- */
+        #defusal-log {
+            grid-area: log;
+            width: 100%;
+            height: 200px; /* Controlled by grid-template-rows now */
+            background-color: #000;
+            color: #00ff00; 
+            border: 3px solid #00ff00; 
+            padding: 15px; 
+            font-size: 14px; 
+            overflow-y: scroll;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.7); 
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+        }
+        #defusal-log::-webkit-scrollbar {
+            width: 8px; 
+        }
+        #defusal-log::-webkit-scrollbar-thumb {
+            background-color: #008000;
+            border-radius: 4px;
+        }
+        .log-entry {
+            margin-bottom: 3px; 
+            line-height: 1.2;
+        }
+        
+        /* --- STATE STYLING --- */
+
+        .activated #doomsday-frame {
+            border-color: #ff0000;
+            box-shadow: 0 0 30px #ff0000, inset 0 0 20px #8b0000;
+        }
+        .activated #title-bar { 
+             background-color: #ff0000;
+             box-shadow: 0 0 15px #ff0000;
+        }
+        .activated #warning-message { 
+            opacity: 1; 
+            color: #ff0000; 
+            border-color: #ff0000; 
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .initiating #warning-message { opacity: 1; }
+        .initiating #keypad-container { display: flex; }
+
+        .defused #doomsday-frame {
+            border-color: #00ff00;
+            box-shadow: 0 0 30px #00ff00, inset 0 0 20px #006400;
+        }
+        .defused #title-bar {
+             background-color: #006400;
+             box-shadow: 0 0 15px #00ff00;
+        }
+        .defused #warning-message {
+             opacity: 1;
+             color: #00ff00;
+             border-color: #00ff00; 
+             box-shadow: 0 0 10px #00ff00;
+        }
+        .defused #wire-panel {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        /* Low Power (Critical Time) Mode Style */
+        .low-power #countdown-display {
+            color: yellow !important;
+            border-color: yellow !important;
+            animation: digital-flicker 0.5s linear infinite;
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="alarm-sound" loop>
+        <source src="alarm.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div id="doomsday-frame">
+
+        <div id="title-bar">
+            DOOMSDAY PROTOCOL - ACTIVATED
+        </div>
+
+        <div id="warning-area">
+            <label id="doomsday-label">
+                <input type="checkbox" id="doomsday-checkbox" onclick="toggleDoomsday()">
+                INITIATE: ARM THE DOOMSDAY DEVICE
+            </label>
+            <div id="warning-message">
+                *** TIME UNTIL CATASTROPHE ***
+            </div>
+        </div>
+        
+        <div id="countdown-display">00:01:00</div>
+
+        <div id="scoreboard" class="panel">
+            <div>SUCCESSES: <span id="success-count">0</span></div>
+            <div>FAILURES: <span id="failure-count">0</span></div>
+            <div>FASTEST DEFUSAL: <span id="high-score">0</span>s</div>
+        </div>
+        
+        <div id="keypad-container" class="panel">
+            <div id="code-display">----</div>
+            <div id="keypad-panel">
+                <button class="keypad-button" onclick="enterCode(1)">1</button>
+                <button class="keypad-button" onclick="enterCode(2)">2</button>
+                <button class="keypad-button" onclick="enterCode(3)">3</button>
+                <button class="keypad-button" onclick="enterCode(4)">4</button>
+                <button class="keypad-button" onclick="enterCode(5)">5</button>
+                <button class="keypad-button" onclick="enterCode(6)">6</button>
+                <button class="keypad-button" onclick="enterCode(7)">7</button>
+                <button class="keypad-button" onclick="enterCode(8)">8</button>
+                <button class="keypad-button" onclick="enterCode(9)">9</button>
+                <button class="keypad-button" onclick="clearLastDigit()">DEL</button> 
+                <button class="keypad-button" onclick="enterCode(0)">0</button>
+                <button class="keypad-button" onclick="checkCode()">ENT</button>
+            </div>
+        </div>
+
+        <div id="wire-panel-wrapper" class="panel">
+            <div id="wire-panel-title">PRIMARY DEFUSAL UNIT</div>
+            <div id="wire-panel">
+                <div id="red-wire" class="wire" onclick="cutWire('red')"></div>
+                <div id="green-wire" class="wire" onclick="cutWire('green')"></div>
+                <div id="blue-wire" class="wire" onclick="cutWire('blue')"></div>
+                <div id="yellow-wire" class="wire" onclick="cutWire('yellow')"></div>
+            </div>
+        </div>
+        
+        <div id="defusal-log">
+            <div class="log-entry">--- SYSTEM READY ---</div>
+        </div>
+
+    </div> <script>
+        // *** JavaScript Logic (Unchanged from previous version) ***
+
+        let countdownInterval; 
+        const TOTAL_TIME_SECONDS = 60; 
+        const TIME_PENALTY_SECONDS = 10;
+        const CODE_PENALTY_SECONDS = 5; 
+        const CODE_LENGTH = 4;
+        let remainingTime = TOTAL_TIME_SECONDS;
+        let winningWire = ''; 
+        let decoyWire = '';
+        
+        // CODE LOCK VARIABLES
+        let lockCode = ''; 
+        let currentCode = ''; 
+
+        // --- SCORE TRACKING ---
+        let score = {
+            successes: parseInt(localStorage.getItem('defusalSuccesses')) || 0,
+            failures: parseInt(localStorage.getItem('defusalFailures')) || 0
+        };
+        let highScore = parseInt(localStorage.getItem('defusalHighScore')) || 0; 
+
+        function updateScoreboard() {
+            document.getElementById('success-count').textContent = score.successes;
+            document.getElementById('failure-count').textContent = score.failures;
+            document.getElementById('high-score').textContent = highScore === 0 ? '--' : `${highScore}s`;
+            
+            localStorage.setItem('defusalSuccesses', score.successes);
+            localStorage.setItem('defusalFailures', score.failures);
+            localStorage.setItem('defusalHighScore', highScore);
+        }
+        
+        // --- UTILITY FUNCTIONS ---
+
+        function formatTime(totalSeconds) {
+            const safeSeconds = Math.max(0, totalSeconds); 
+            const minutes = Math.floor((safeSeconds % 3600) / 60);
+            const seconds = safeSeconds % 60;
+            
+            const paddedMinutes = String(minutes).padStart(2, '0');
+            const paddedSeconds = String(seconds).padStart(2, '0');
+            
+            // Format changed slightly for aesthetics, removed leading '00:' for cleaner display
+            return `${paddedMinutes}:${paddedSeconds}`;
+        }
+        
+        // --- DEFUSAL LOG MANAGEMENT ---
+        function logEvent(message) {
+            const logElement = document.getElementById('defusal-log');
+            const timeCode = formatTime(remainingTime); 
+            const entry = document.createElement('div');
+            entry.classList.add('log-entry');
+            entry.textContent = `[${timeCode}] ${message}`;
+            logElement.appendChild(entry);
+            
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        // --- HINT FEEDBACK FUNCTION (Mastermind Logic) ---
+        function getHintFeedback(guess, answer) {
+            let correctPosition = 0; 
+            let correctDigit = 0;    
+            
+            let guessArr = guess.split('');
+            let answerArr = answer.split('');
+            
+            // 1. Check for Correct Position
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessArr[i] === answerArr[i]) {
+                    correctPosition++;
+                    guessArr[i] = 'X'; 
+                    answerArr[i] = 'Y';
+                }
+            }
+            
+            // 2. Check for Correct Digit, Wrong Position
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessArr[i] !== 'X' && answerArr.includes(guessArr[i])) {
+                    correctDigit++;
+                    const index = answerArr.findIndex(digit => digit === guessArr[i]);
+                    if (index !== -1) {
+                         answerArr[index] = 'Z'; 
+                    }
+                }
+            }
+
+            return { correctPosition, correctDigit };
+        }
+
+
+        // --- CODE LOCK FUNCTIONS ---
+        
+        function generateUniqueDigits() {
+            let digits = [];
+            while (digits.length < CODE_LENGTH) {
+                const digit = Math.floor(Math.random() * 10);
+                if (!digits.includes(digit)) {
+                    digits.push(digit);
+                }
+            }
+            return digits;
+        }
+
+        function scrambleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        function generateLockCodeAndClue() {
+            const uniqueDigits = generateUniqueDigits(); 
+            lockCode = uniqueDigits.join(''); 
+            const scrambledDigits = scrambleArray([...uniqueDigits]);
+            const clue = scrambledDigits.join('-');
+            return clue;
+        }
+
+        function updateCodeDisplay() {
+            const display = document.getElementById('code-display');
+            display.textContent = currentCode.padEnd(CODE_LENGTH, '-');
+        }
+
+        function enterCode(digit) {
+            if (document.body.classList.contains('initiating') && !document.body.classList.contains('unlocked')) {
+                if (currentCode.length < CODE_LENGTH) {
+                    currentCode += digit.toString();
+                    updateCodeDisplay();
+                }
+            }
+        }
+        
+        function clearLastDigit() {
+             if (document.body.classList.contains('initiating') && !document.body.classList.contains('unlocked')) {
+                currentCode = currentCode.slice(0, -1);
+                updateCodeDisplay();
+            }
+        }
+        
+        function applyCodePenalty(seconds) {
+            remainingTime -= seconds;
+            
+            logEvent(`CODE FAILURE: Security lock engaged. Time loss: ${seconds}s.`);
+            
+            if (remainingTime <= 0) {
+                remainingTime = 0;
+                updateVisuals(remainingTime);
+                activateDoomsday();
+                return true; 
+            }
+            updateVisuals(remainingTime);
+            return false;
+        }
+
+        function checkCode() {
+            if (!document.body.classList.contains('initiating') || document.body.classList.contains('unlocked')) {
+                return;
+            }
+
+            if (currentCode.length !== CODE_LENGTH) {
+                logEvent("CODE FAILURE: Input incomplete. Try again.");
+                return;
+            }
+
+            if (currentCode === lockCode) {
+                unlockSuccess();
+            } else {
+                const feedback = getHintFeedback(currentCode, lockCode);
+                
+                let timeBonus = 0;
+                if (feedback.correctPosition > 0) {
+                    timeBonus = feedback.correctPosition * 5;
+                }
+
+                // 1. Log the Hint
+                logEvent(`GUESS: ${currentCode} | HINT: ${feedback.correctPosition} CORRECT POSITION / ${feedback.correctDigit} CORRECT DIGIT.`);
+                
+                // 2. Apply Time Bonus (Reward)
+                if (timeBonus > 0) {
+                    remainingTime += timeBonus;
+                    logEvent(`BONUS: ${feedback.correctPosition} digits correctly placed. Gained +${timeBonus}s.`);
+                }
+                
+                // 3. Apply Penalty (Cost)
+                if (applyCodePenalty(CODE_PENALTY_SECONDS)) {
+                    return; 
+                }
+                
+                // 4. Visual Feedback
+                document.getElementById('code-display').style.color = 'red';
+                document.getElementById('code-display').style.borderColor = 'red';
+                document.getElementById('code-display').style.boxShadow = '0 0 10px rgba(255, 0, 0, 0.7)';
+                
+                setTimeout(() => {
+                    document.getElementById('code-display').style.color = '#00ff00';
+                    document.getElementById('code-display').style.borderColor = '#00ff00';
+                    document.getElementById('code-display').style.boxShadow = '0 0 10px rgba(0, 255, 0, 0.7)';
+                    currentCode = ''; 
+                    updateCodeDisplay();
+                }, 500);
+            }
+        }
+        
+        function unlockSuccess() {
+            document.body.classList.add('unlocked');
+            document.getElementById('warning-message').textContent = '*** PRIMARY UNIT UNLOCKED: CUT THE WIRES ***';
+            logEvent("CODE SUCCESS: Access granted to primary defusal unit.");
+        }
+
+
+        // --- KEYBOARD LISTENER (Unchanged) ---
+        function handleKeydown(event) {
+            if (document.body.classList.contains('initiating') && !document.body.classList.contains('unlocked')) {
+                
+                if (event.key >= '0' && event.key <= '9') {
+                    event.preventDefault(); 
+                    enterCode(event.key);
+                } 
+                else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    checkCode();
+                } 
+                else if (event.key === 'Backspace' || event.key === 'Delete') {
+                    event.preventDefault();
+                    clearLastDigit();
+                }
+            }
+        }
+        
+        document.addEventListener('keydown', handleKeydown);
+
+
+        // --- STATE FUNCTIONS ---
+        
+        function updateVisuals(time) {
+            const body = document.body;
+            
+            if (time <= 10) {
+                body.classList.add('low-power');
+            } else {
+                body.classList.remove('low-power');
+            }
+            
+            document.getElementById('countdown-display').textContent = formatTime(time);
+        }
+        
+        function activateDoomsday() {
+            const body = document.body;
+            const alarm = document.getElementById('alarm-sound');
+            const checkbox = document.getElementById('doomsday-checkbox');
+
+            logEvent("CRITICAL FAILURE! CATASTROPHE REACHED.");
+            score.failures++;
+            updateScoreboard();
+
+            clearInterval(countdownInterval);
+            
+            body.classList.remove('initiating', 'defused', 'low-power', 'unlocked');
+            body.classList.add('activated');
+            
+            checkbox.disabled = false;
+            
+            alarm.play().catch(e => console.log("Failed to play alarm: ", e)); 
+            document.getElementById('countdown-display').textContent = '00:00';
+            document.getElementById('warning-message').textContent = '*** CATASTROPHE REACHED: GAME OVER ***';
+        }
+        
+        function defuseDoomsday() {
+            const body = document.body;
+            const checkbox = document.getElementById('doomsday-checkbox');
+            
+            if (remainingTime > highScore) {
+                highScore = remainingTime;
+                logEvent(`NEW FASTEST DEFUSAL! Remaining time: ${remainingTime} seconds.`);
+            } else {
+                 logEvent("DEVICE DISENGAGED. DEFUSAL SUCCESSFUL.");
+            }
+            
+            score.successes++;
+            updateScoreboard();
+            
+            clearInterval(countdownInterval);
+            
+            body.classList.remove('initiating', 'activated', 'low-power', 'unlocked');
+            body.classList.add('defused');
+            
+            checkbox.disabled = false;
+            
+            document.getElementById('alarm-sound').pause(); 
+            document.getElementById('alarm-sound').currentTime = 0;
+            document.getElementById('warning-message').textContent = '*** DEVICE DEFUSED! ***';
+        }
+
+
+        function resetSystemToSafe() {
+            const body = document.body;
+            const logElement = document.getElementById('defusal-log');
+            
+            clearInterval(countdownInterval); 
+            body.classList.remove('activated', 'initiating', 'defused', 'low-power', 'unlocked');
+            
+            document.getElementById('doomsday-checkbox').disabled = false;
+            document.getElementById('doomsday-checkbox').checked = false; 
+            
+            remainingTime = TOTAL_TIME_SECONDS;
+            updateVisuals(remainingTime);
+
+            document.getElementById('warning-message').textContent = '*** TIME UNTIL CATASTROPHE ***';
+            
+            document.querySelectorAll('.wire').forEach(wire => {
+                wire.classList.remove('cut');
+                wire.style.opacity = 1;
+                wire.style.pointerEvents = 'auto';
+            });
+            
+            document.getElementById('alarm-sound').pause();
+            document.getElementById('alarm-sound').currentTime = 0;
+            
+            logElement.innerHTML = '<div class="log-entry">--- SYSTEM READY ---</div>';
+            
+            winningWire = '';
+            decoyWire = ''; 
+            lockCode = ''; 
+            currentCode = ''; 
+            
+            document.getElementById('keypad-container').style.display = 'none';
+        }
+
+
+        function startCountdown() {
+            const allWires = ['red', 'green', 'blue', 'yellow'];
+            
+            const codeClue = generateLockCodeAndClue();
+            currentCode = '';
+            updateCodeDisplay();
+            document.getElementById('keypad-container').style.display = 'flex';
+            
+            decoyWire = allWires[Math.floor(Math.random() * allWires.length)];
+            const bombWires = allWires.filter(wire => wire !== decoyWire);
+            winningWire = bombWires[Math.floor(Math.random() * bombWires.length)];
+
+            remainingTime = TOTAL_TIME_SECONDS;
+            updateVisuals(remainingTime);
+            logEvent(`Device armed. Time set to ${TOTAL_TIME_SECONDS} seconds.`);
+            logEvent(`Access Lock: ACTIVE. Code required to access primary unit.`);
+            logEvent(`[CLUE]: Required digits are ${codeClue} (order unknown).`);
+
+            countdownInterval = setInterval(() => {
+                remainingTime -= 1;
+                
+                if (remainingTime <= 0) {
+                    clearInterval(countdownInterval);
+                    activateDoomsday(); 
+                } else {
+                    updateVisuals(remainingTime);
+                }
+            }, 1000); 
+        }
+
+        // --- INTERACTION FUNCTION (CUTTING WIRES) ---
+
+        function cutWire(color) {
+            
+            if (!document.body.classList.contains('unlocked')) {
+                 logEvent("ACCESS DENIED: Primary unit locked. Enter code first.");
+                return; 
+            }
+            
+            const wireElement = document.getElementById(`${color}-wire`);
+            wireElement.classList.add('cut');
+            wireElement.style.pointerEvents = 'none';
+            
+            if (color === decoyWire) {
+                
+                remainingTime -= TIME_PENALTY_SECONDS; 
+                
+                logEvent(`Wire Cut: ${color.toUpperCase()}. [WARNING]: Decoy triggered. Time loss: ${TIME_PENALTY_SECONDS}s.`);
+
+                if (remainingTime <= 0) {
+                    remainingTime = 0; 
+                    updateVisuals(remainingTime);
+                    
+                    document.querySelectorAll('.wire').forEach(wire => {
+                        wire.style.pointerEvents = 'none';
+                    });
+                    activateDoomsday();
+                    return; 
+                }
+                
+                updateVisuals(remainingTime); 
+            } 
+            else if (color === winningWire) {
+                logEvent(`Wire Cut: ${color.toUpperCase()}. Checking circuit integrity...`);
+                
+                document.querySelectorAll('.wire').forEach(wire => {
+                    wire.style.pointerEvents = 'none';
+                });
+                defuseDoomsday();
+            } 
+            else {
+                logEvent(`Wire Cut: ${color.toUpperCase()}. WARNING! Circuit overload detected.`);
+                 
+                document.querySelectorAll('.wire').forEach(wire => {
+                    wire.style.pointerEvents = 'none';
+                });
+                activateDoomsday(); 
+            }
+        }
+
+        function toggleDoomsday() {
+            const checkbox = document.getElementById('doomsday-checkbox');
+            const body = document.body;
+            
+            if (checkbox.checked) {
+                
+                checkbox.disabled = true; 
+                
+                resetSystemToSafe(); 
+                body.classList.add('initiating');
+                startCountdown();
+                
+            } else {
+                
+                resetSystemToSafe();
+            }
+        }
+        
+        // --- INITIALIZATION ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+             resetSystemToSafe();
+             updateScoreboard(); 
+             
+             document.getElementById('doomsday-checkbox').disabled = false;
+        });
+    </script>
+
+</body>
+</html>
